@@ -2,17 +2,21 @@
 
 import { useEffect, useState } from "react";
 import {
+  AIcon,
+  ActionButton,
+  Avatar,
   Card,
   Field,
   PageHeader,
+  Skeleton,
   api,
-  btnDanger,
   btnGhost,
   btnPrimary,
   formatDate,
   inputCls,
+  timeAgo,
   useAdminUser,
-  useFlash,
+  useFeedback,
 } from "../../_components/ui";
 
 interface TeamUser {
@@ -29,7 +33,8 @@ export default function UsersPage() {
   const me = useAdminUser();
   const [users, setUsers] = useState<TeamUser[]>([]);
   const [adding, setAdding] = useState(false);
-  const { flash, ok, fail } = useFlash();
+  const { ok, fail, confirm, prompt } = useFeedback();
+  const [loaded, setLoaded] = useState(false);
 
   const [reloadKey, setReloadKey] = useState(0);
   const load = () => setReloadKey((k) => k + 1);
@@ -38,7 +43,7 @@ export default function UsersPage() {
     if (me.role !== "admin") return;
     let cancelled = false;
     api<TeamUser[]>("/api/admin/users")
-      .then((data) => !cancelled && setUsers(data))
+      .then((data) => !cancelled && (setUsers(data), setLoaded(true)))
       .catch((e) => !cancelled && fail(e instanceof Error ? e.message : "Failed to load"));
     return () => {
       cancelled = true;
@@ -59,7 +64,13 @@ export default function UsersPage() {
   }
 
   async function remove(u: TeamUser) {
-    if (!confirm(`Delete ${u.name}? They will lose access immediately.`)) return;
+    const yes = await confirm({
+      title: `Delete ${u.name}?`,
+      message: "They will lose access immediately. This cannot be undone.",
+      confirmLabel: "Delete user",
+      danger: true,
+    });
+    if (!yes) return;
     try {
       await api(`/api/admin/users/${u.id}`, { method: "DELETE" });
       ok("User deleted");
@@ -70,7 +81,14 @@ export default function UsersPage() {
   }
 
   async function resetPassword(u: TeamUser) {
-    const pw = prompt(`New password for ${u.name} (min 8 characters):`);
+    const pw = await prompt({
+      title: `Reset password for ${u.name}`,
+      message: "They will be signed out everywhere. Share the new password securely.",
+      label: "New password (min 8 characters)",
+      inputType: "password",
+      minLength: 8,
+      confirmLabel: "Reset password",
+    });
     if (pw) await patch(u, { password: pw }, "Password reset. They have been signed out everywhere.");
   }
 
@@ -95,16 +113,17 @@ export default function UsersPage() {
   return (
     <>
       <PageHeader
+        icon="shield"
         title="Team & Access"
         subtitle="Admins can do everything. Staff can view and update applications, but cannot delete data, edit the site, or manage users."
         actions={
-          <button onClick={() => setAdding(!adding)} className={btnPrimary}>
-            {adding ? "Cancel" : "+ Add team member"}
+          <button onClick={() => setAdding(!adding)} className={adding ? btnGhost : btnPrimary}>
+            <AIcon name={adding ? "close" : "plus"} className="w-4 h-4" />
+            {adding ? "Cancel" : "Add team member"}
           </button>
         }
       />
       <div className="space-y-4">
-        {flash}
         {adding && (
           <Card title="New team member">
             <form onSubmit={add} className="grid sm:grid-cols-2 gap-4">
@@ -125,57 +144,72 @@ export default function UsersPage() {
               </Field>
               <div className="sm:col-span-2">
                 <button type="submit" className={btnPrimary}>
-                  Create user
+                  <AIcon name="check" className="w-4 h-4" /> Create user
                 </button>
               </div>
             </form>
           </Card>
         )}
 
-        <Card>
-          <ul className="divide-y divide-[var(--gray-100)]">
+        {!loaded ? (
+          <div className="space-y-3">
+            <Skeleton className="h-24" />
+            <Skeleton className="h-24" />
+          </div>
+        ) : (
+          <div className="grid gap-4">
             {users.map((u) => {
               const self = u.id === me.id;
               return (
-                <li key={u.id} className="py-4 flex flex-col lg:flex-row lg:items-center gap-3">
+                <article
+                  key={u.id}
+                  className={`bg-white rounded-2xl border border-[var(--gray-100)] p-5 flex flex-col lg:flex-row lg:items-center gap-4 shadow-sm hover:shadow-md transition-shadow ${!u.active ? "opacity-70" : ""}`}
+                >
+                  <Avatar name={u.name} size={52} />
                   <div className="flex-1 min-w-0">
-                    <div className="font-semibold text-navy">
-                      {u.name} {self && <span className="text-xs text-[var(--gray-400)]">(you)</span>}
-                      {!u.active && <span className="ml-2 text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">Disabled</span>}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-bold text-navy">{u.name}</span>
+                      {self && <span className="text-[11px] font-semibold bg-orange/15 text-orange-dark px-2 py-0.5 rounded-full">You</span>}
+                      <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${u.role === "admin" ? "bg-navy text-white" : "bg-sky-50 text-sky-700"}`}>
+                        {u.role === "admin" ? "Admin" : "Staff"}
+                      </span>
+                      {!u.active && <span className="text-[11px] font-semibold bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">Disabled</span>}
                     </div>
                     <div className="text-sm text-[var(--gray-500)] truncate">@{u.username}</div>
-                    <div className="text-xs text-[var(--gray-400)]">
-                      {u.lastLoginAt ? `Last sign-in ${formatDate(u.lastLoginAt)}` : "Never signed in"}
+                    <div className="text-xs text-[var(--gray-400)] mt-0.5" title={u.lastLoginAt ? formatDate(u.lastLoginAt) : undefined}>
+                      {u.lastLoginAt ? `Last sign-in ${timeAgo(u.lastLoginAt)}` : "Never signed in"}
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <select
                       value={u.role}
+                      disabled={self}
                       onChange={(e) => patch(u, { role: e.target.value }, "Role updated")}
-                      className={`${inputCls} w-28`}
+                      className={`${inputCls} !w-28 !py-2 disabled:opacity-60`}
+                      aria-label="Role"
                     >
                       <option value="admin">Admin</option>
                       <option value="staff">Staff</option>
                     </select>
-                    <button className={btnGhost} onClick={() => resetPassword(u)}>
-                      Reset password
-                    </button>
+                    <ActionButton icon="key" tone="blue" onClick={() => resetPassword(u)}>Reset password</ActionButton>
                     {!self && (
                       <>
-                        <button className={btnGhost} onClick={() => patch(u, { active: !u.active }, u.active ? "User disabled" : "User enabled")}>
+                        <ActionButton
+                          icon="power"
+                          tone={u.active ? "orange" : "green"}
+                          onClick={() => patch(u, { active: !u.active }, u.active ? "User disabled" : "User enabled")}
+                        >
                           {u.active ? "Disable" : "Enable"}
-                        </button>
-                        <button className={btnDanger} onClick={() => remove(u)}>
-                          Delete
-                        </button>
+                        </ActionButton>
+                        <ActionButton icon="trash" tone="red" onClick={() => remove(u)}>Delete</ActionButton>
                       </>
                     )}
                   </div>
-                </li>
+                </article>
               );
             })}
-          </ul>
-        </Card>
+          </div>
+        )}
       </div>
     </>
   );

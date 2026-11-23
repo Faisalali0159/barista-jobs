@@ -1,10 +1,10 @@
 "use client";
 
-import { Card, Field, PageHeader, api, btnPrimary, inputCls, useAdminUser, useFlash } from "../../_components/ui";
+import { AIcon, Avatar, Card, Field, PageHeader, api, btnPrimary, inputCls, useAdminUser, useFlash } from "../../_components/ui";
 
 export default function AccountPage() {
   const user = useAdminUser();
-  const { flash, ok, fail } = useFlash();
+  const { ok, fail } = useFlash();
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -28,17 +28,18 @@ export default function AccountPage() {
 
   return (
     <>
-      <PageHeader title="My Account" />
+      <PageHeader icon="user" title="My Account" subtitle="Your profile and sign-in security" />
       <div className="space-y-4 max-w-xl">
-        {flash}
-        <Card title="Profile">
-          <dl className="text-sm space-y-2">
-            <div><dt className="inline text-[var(--gray-400)]">Name: </dt><dd className="inline font-medium text-navy">{user.name}</dd></div>
-            <div><dt className="inline text-[var(--gray-400)]">Username: </dt><dd className="inline font-medium text-navy">{user.username}</dd></div>
-            <div><dt className="inline text-[var(--gray-400)]">Role: </dt><dd className="inline font-medium text-navy capitalize">{user.role}</dd></div>
-          </dl>
-        </Card>
-        <Card title="Change password">
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy to-navy-dark text-white p-6 flex items-center gap-4 shadow-xl shadow-navy/20">
+          <div className="absolute inset-0 admin-grid-bg" />
+          <div className="relative"><Avatar name={user.name} size={64} /></div>
+          <div className="relative min-w-0">
+            <div className="text-xl font-extrabold truncate">{user.name}</div>
+            <div className="text-white/60 text-sm">@{user.username}</div>
+            <span className="inline-block mt-2 text-xs font-bold uppercase tracking-wider bg-orange text-navy-dark px-2.5 py-1 rounded-full">{user.role}</span>
+          </div>
+        </section>
+        <Card title="Change password" description="Other devices will be signed out.">
           <form onSubmit={submit} className="space-y-4">
             <Field label="Current password">
               <input name="currentPassword" type="password" required autoComplete="current-password" className={inputCls} />
@@ -50,7 +51,7 @@ export default function AccountPage() {
               <input name="confirm" type="password" required minLength={8} autoComplete="new-password" className={inputCls} />
             </Field>
             <button type="submit" className={btnPrimary}>
-              Update password
+              <AIcon name="key" className="w-4 h-4" /> Update password
             </button>
           </form>
         </Card>

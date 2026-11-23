@@ -38,8 +38,8 @@ export default function SetupForm({ needsKey }: { needsKey: boolean }) {
   }
 
   return (
-    <div className="min-h-screen bg-navy flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-8">
+    <div className="min-h-screen bg-gradient-to-br from-navy via-navy-light to-navy-dark flex items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl shadow-black/30 p-8 admin-pop">
         <div className="flex flex-col items-center mb-6 text-center">
           <Image src="/logo.png" alt="Barista Job's" width={56} height={56} className="w-14 h-14 mb-3" />
           <h1 className="text-xl font-bold text-navy">Create the first admin</h1>

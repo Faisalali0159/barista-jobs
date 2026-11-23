@@ -7,6 +7,8 @@ import {
   Card,
   Field,
   PageHeader,
+  AIcon,
+  useFeedback,
   api,
   btnDanger,
   btnGhost,
@@ -22,6 +24,7 @@ export default function ContentPage() {
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const { flash, ok, fail } = useFlash();
+  const { confirm } = useFeedback();
 
   useEffect(() => {
     if (user.role !== "admin") return;
@@ -32,7 +35,7 @@ export default function ContentPage() {
   }, [user.role]);
 
   if (user.role !== "admin") return <p className="text-[var(--gray-500)]">You do not have access to this page.</p>;
-  if (!c) return <>{flash}<p className="text-[var(--gray-400)]">Loading...</p></>;
+  if (!c) return <div className="space-y-4"><div className="admin-shimmer h-16 rounded-2xl" /><div className="admin-shimmer h-64 rounded-2xl" /></div>;
 
   function update(fn: (draft: SiteContent) => void) {
     setC((prev) => {
@@ -58,14 +61,16 @@ export default function ContentPage() {
   return (
     <>
       <PageHeader
+        icon="edit"
         title="Site Content"
         subtitle="Everything visitors see on the website. Changes go live when you publish."
         actions={
           <div className="flex gap-2">
             <a href="/" target="_blank" rel="noopener noreferrer" className={btnGhost}>
-              Preview site ↗
+              <AIcon name="external" className="w-4 h-4" /> Preview site
             </a>
             <button onClick={save} disabled={saving || !dirty} className={btnPrimary}>
+              <AIcon name={dirty ? "arrowUp" : "check"} className="w-4 h-4" />
               {saving ? "Publishing..." : dirty ? "Publish changes" : "Published"}
             </button>
           </div>
@@ -187,7 +192,7 @@ export default function ContentPage() {
                     <button className={btnGhost} disabled={i === c.services.length - 1} onClick={() => update((d) => void d.services.splice(i, 2, d.services[i + 1], d.services[i]))}>
                       ↓
                     </button>
-                    <button className={btnDanger} onClick={() => confirm(`Remove "${s.title || "this service"}"?`) && update((d) => void d.services.splice(i, 1))}>
+                    <button className={btnDanger} onClick={async () => (await confirm({ title: `Remove "${s.title || "this service"}"?`, message: "It disappears from the site once you publish.", confirmLabel: "Remove", danger: true })) && update((d) => void d.services.splice(i, 1))}>
                       Remove
                     </button>
                   </div>
@@ -294,10 +299,17 @@ export default function ContentPage() {
           </div>
         </Card>
 
-        <div className="sticky bottom-4 flex justify-end">
-          <button onClick={save} disabled={saving || !dirty} className={`${btnPrimary} shadow-lg`}>
-            {saving ? "Publishing..." : dirty ? "Publish changes" : "All changes published"}
-          </button>
+        <div className="sticky bottom-4 flex justify-center">
+          <div className={`flex items-center gap-3 pl-5 pr-2 py-2 rounded-2xl shadow-2xl transition-all ${dirty ? "bg-navy text-white shadow-navy/40" : "bg-white text-[var(--gray-500)] border border-[var(--gray-100)] shadow-navy/10"}`}>
+            <span className="flex items-center gap-2 text-sm font-medium">
+              <span className={`w-2 h-2 rounded-full ${dirty ? "bg-orange animate-pulse" : "bg-emerald-500"}`} />
+              {dirty ? "You have unpublished changes" : "Everything is published"}
+            </span>
+            <button onClick={save} disabled={saving || !dirty} className={btnPrimary}>
+              <AIcon name="arrowUp" className="w-4 h-4" />
+              {saving ? "Publishing..." : "Publish changes"}
+            </button>
+          </div>
         </div>
       </div>
     </>
