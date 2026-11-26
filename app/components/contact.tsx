@@ -5,7 +5,7 @@ const WA_PATH =
 const PHONE_PATH =
   "M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z";
 
-export default function Contact({ content }: { content: SiteContent }) {
+export default function Contact({ content, greeting }: { content: SiteContent; greeting: string }) {
   const { contactSection: sec, contacts } = content;
   return (
     <section id="contact" className="py-20 sm:py-28 bg-[var(--gray-50)]">
@@ -48,7 +48,7 @@ export default function Contact({ content }: { content: SiteContent }) {
                 <h3 className="text-lg font-bold text-navy mb-2">{c.title}</h3>
                 <p className="text-[var(--gray-500)] mb-4">{c.description}</p>
                 <a
-                  href={`https://wa.me/${c.whatsapp}`}
+                  href={`https://wa.me/${c.whatsapp}?text=${encodeURIComponent(greeting)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={`inline-flex items-center gap-2 px-6 py-3 text-white font-semibold rounded-xl transition-colors ${

@@ -20,5 +20,6 @@ export async function PUT(request: Request) {
   // Expire immediately so the public site shows the change on the next visit.
   revalidateTag(CONTENT_TAG, { expire: 0 });
   revalidatePath("/");
+  revalidatePath("/so");
   return Response.json(saved);
 }

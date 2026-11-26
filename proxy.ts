@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { LANG_COOKIE } from "./lib/i18n";
 
 /**
  * Host-based routing:
@@ -14,6 +15,23 @@ const ADMIN_HOST = (process.env.ADMIN_HOST ?? "admin.baristajobs.so").toLowerCas
 
 function isLocalHost(hostname: string) {
   return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]" || hostname.endsWith(".localhost");
+}
+
+/**
+ * Language: "/" is English, "/so" is Somali. A visitor who chose Somali (cookie),
+ * or whose browser asks for Somali first, is sent from "/" to "/so".
+ * Explicit links to either version are always honoured.
+ */
+function somaliRedirect(request: NextRequest): NextResponse | null {
+  if (request.nextUrl.pathname !== "/") return null;
+  const chosen = request.cookies.get(LANG_COOKIE)?.value;
+  const browserPrefersSomali = /^\s*so\b/i.test(request.headers.get("accept-language") ?? "");
+  if (chosen === "so" || (!chosen && browserPrefersSomali)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/so";
+    return NextResponse.redirect(url, 307);
+  }
+  return null;
 }
 
 export function proxy(request: NextRequest) {
@@ -32,6 +50,9 @@ export function proxy(request: NextRequest) {
     url.pathname = pathname === "/" ? "/admin" : `/admin${pathname}`;
     return NextResponse.rewrite(url);
   }
+
+  const toSomali = somaliRedirect(request);
+  if (toSomali) return toSomali;
 
   if (isLocalHost(hostname)) return NextResponse.next();
 

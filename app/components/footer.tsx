@@ -1,7 +1,8 @@
 import Image from "next/image";
 import type { SiteContent } from "@/lib/content-types";
+import type { Dict } from "@/lib/i18n";
 
-export default function Footer({ content }: { content: SiteContent }) {
+export default function Footer({ content, t }: { content: SiteContent; t: Dict }) {
   const services = content.services.filter((x) => x.visible && x.title).slice(0, 6);
   return (
     <footer className="bg-navy-dark text-white/70 py-12">
@@ -27,33 +28,33 @@ export default function Footer({ content }: { content: SiteContent }) {
           </div>
 
           <div>
-            <h4 className="text-white font-semibold mb-4">Quick Links</h4>
+            <h4 className="text-white font-semibold mb-4">{t.footer.quickLinks}</h4>
             <ul className="space-y-2 text-sm">
               <li>
                 <a href="#services" className="hover:text-orange transition-colors">
-                  Services
+                  {t.nav.services}
                 </a>
               </li>
               <li>
                 <a href="#job-seekers" className="hover:text-orange transition-colors">
-                  Find a Job
+                  {t.nav.findJob}
                 </a>
               </li>
               <li>
                 <a href="#employers" className="hover:text-orange transition-colors">
-                  Hire Staff
+                  {t.nav.hireStaff}
                 </a>
               </li>
               <li>
                 <a href="#contact" className="hover:text-orange transition-colors">
-                  Contact
+                  {t.nav.contact}
                 </a>
               </li>
             </ul>
           </div>
 
           <div>
-            <h4 className="text-white font-semibold mb-4">Services</h4>
+            <h4 className="text-white font-semibold mb-4">{t.footer.services}</h4>
             <ul className="space-y-2 text-sm">
               {services.map((x) => (
                 <li key={x.id}>{x.title}</li>
@@ -62,13 +63,13 @@ export default function Footer({ content }: { content: SiteContent }) {
           </div>
 
           <div>
-            <h4 className="text-white font-semibold mb-4">Contact</h4>
+            <h4 className="text-white font-semibold mb-4">{t.footer.contact}</h4>
             <ul className="space-y-2 text-sm">
               {content.contacts.map((c) => (
                 <li key={c.id}>
                   <span className="text-white/50">{c.title}:</span>
                   <br />
-                  WhatsApp: {c.phoneLabel}
+                  {t.footer.whatsapp}: {c.phoneLabel}
                 </li>
               ))}
             </ul>

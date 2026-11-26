@@ -17,12 +17,14 @@ import {
   useAdminUser,
   useFlash,
 } from "../../_components/ui";
+import { SomaliEditor, translationProgress } from "./somali-editor";
 
 export default function ContentPage() {
   const user = useAdminUser();
   const [c, setC] = useState<SiteContent | null>(null);
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const [lang, setLang] = useState<"en" | "so">("en");
   const { flash, ok, fail } = useFlash();
   const { confirm } = useFeedback();
 
@@ -66,7 +68,7 @@ export default function ContentPage() {
         subtitle="Everything visitors see on the website. Changes go live when you publish."
         actions={
           <div className="flex gap-2">
-            <a href="/" target="_blank" rel="noopener noreferrer" className={btnGhost}>
+            <a href={lang === "so" ? "/so" : "/"} target="_blank" rel="noopener noreferrer" className={btnGhost}>
               <AIcon name="external" className="w-4 h-4" /> Preview site
             </a>
             <button onClick={save} disabled={saving || !dirty} className={btnPrimary}>
@@ -78,6 +80,13 @@ export default function ContentPage() {
       />
       <div className="space-y-6">
         {flash}
+
+        <LangTabs lang={lang} setLang={setLang} progress={translationProgress(c)} />
+
+        {lang === "so" ? (
+          <SomaliEditor c={c} update={update} />
+        ) : (
+        <>
 
         <Card title="General">
           <div className="grid sm:grid-cols-2 gap-4">
@@ -299,6 +308,9 @@ export default function ContentPage() {
           </div>
         </Card>
 
+        </>
+        )}
+
         <div className="sticky bottom-4 flex justify-center">
           <div className={`flex items-center gap-3 pl-5 pr-2 py-2 rounded-2xl shadow-2xl transition-all ${dirty ? "bg-navy text-white shadow-navy/40" : "bg-white text-[var(--gray-500)] border border-[var(--gray-100)] shadow-navy/10"}`}>
             <span className="flex items-center gap-2 text-sm font-medium">
@@ -313,6 +325,50 @@ export default function ContentPage() {
         </div>
       </div>
     </>
+  );
+}
+
+function LangTabs({
+  lang,
+  setLang,
+  progress,
+}: {
+  lang: "en" | "so";
+  setLang: (l: "en" | "so") => void;
+  progress: { done: number; total: number };
+}) {
+  const missing = progress.total - progress.done;
+  const tabs = [
+    { id: "en" as const, label: "English", sub: "Main content" },
+    { id: "so" as const, label: "Af-Soomaali", sub: missing ? `${missing} to translate` : "Fully translated" },
+  ];
+  return (
+    <div role="tablist" aria-label="Content language" className="inline-flex p-1 rounded-2xl bg-white border border-[var(--gray-100)] shadow-sm">
+      {tabs.map((t) => {
+        const active = lang === t.id;
+        return (
+          <button
+            key={t.id}
+            role="tab"
+            aria-selected={active}
+            onClick={() => setLang(t.id)}
+            className={`flex items-center gap-2.5 px-4 py-2 rounded-xl text-left transition-all ${
+              active ? "bg-navy text-white shadow-md shadow-navy/20" : "text-[var(--gray-600)] hover:bg-[var(--gray-50)]"
+            }`}
+          >
+            <span className={`grid place-items-center w-8 h-8 rounded-lg text-xs font-extrabold ${active ? "bg-white/15" : "bg-[var(--gray-100)]"}`}>
+              {t.id.toUpperCase()}
+            </span>
+            <span>
+              <span className="block text-sm font-semibold leading-tight">{t.label}</span>
+              <span className={`block text-[11px] leading-tight ${active ? "text-white/60" : t.id === "so" && missing ? "text-orange-dark" : "text-[var(--gray-400)]"}`}>
+                {t.sub}
+              </span>
+            </span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
 

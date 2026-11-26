@@ -1,9 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import type { SiteContent } from "@/lib/content-types";
+import type { LocalizedContent } from "@/lib/content-types";
+import { getDictionary, translateError, type Lang } from "@/lib/i18n";
 
-export default function EmployerForm({ options, serviceNames, open }: { options: SiteContent["forms"]; serviceNames: string[]; open: boolean }) {
+export default function EmployerForm({ content, lang }: { content: LocalizedContent; lang: Lang }) {
+  const t = getDictionary(lang).employer;
+  const common = getDictionary(lang).common;
+  const open = content.forms.employersOpen;
+  const options = content.formOptions;
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -29,14 +34,14 @@ export default function EmployerForm({ options, serviceNames, open }: { options:
 
       if (!res.ok) {
         const result = await res.json();
-        throw new Error(result.error || "Something went wrong");
+        throw new Error(translateError(lang, result.error || "") || common.genericError);
       }
 
       setStatus("success");
       form.reset();
     } catch (err) {
       setStatus("error");
-      setErrorMsg(err instanceof Error ? err.message : "Failed to submit");
+      setErrorMsg(err instanceof Error && err.message ? err.message : common.genericError);
     }
   }
 
@@ -46,49 +51,34 @@ export default function EmployerForm({ options, serviceNames, open }: { options:
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-start">
           <div className="lg:sticky lg:top-28 order-1 lg:order-1">
             <span className="inline-block text-sm font-semibold text-orange uppercase tracking-wider mb-3">
-              For Businesses
+              {t.eyebrow}
             </span>
             <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
-              Need Staff?
+              {t.title}
             </h2>
             <p className="text-lg text-white/70 mb-8">
-              Tell us what you need and we&apos;ll provide the right barista
-              talent for your business. Quick, professional, and reliable.
+              {t.intro}
             </p>
 
             <div className="space-y-4">
-              <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-full bg-orange/20 text-orange flex items-center justify-center shrink-0 mt-0.5">
-                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                  </svg>
+              {t.bullets.map((b) => (
+                <div key={b} className="flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-full bg-orange/20 text-orange flex items-center justify-center shrink-0 mt-0.5">
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                  <p className="text-white/70">{b}</p>
                 </div>
-                <p className="text-white/70">Pre-screened, skilled baristas ready to work</p>
-              </div>
-              <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-full bg-orange/20 text-orange flex items-center justify-center shrink-0 mt-0.5">
-                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                  </svg>
-                </div>
-                <p className="text-white/70">Fast placement within your city</p>
-              </div>
-              <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-full bg-orange/20 text-orange flex items-center justify-center shrink-0 mt-0.5">
-                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                  </svg>
-                </div>
-                <p className="text-white/70">Ongoing support and replacement guarantee</p>
-              </div>
+              ))}
             </div>
           </div>
 
           <div className="bg-white rounded-2xl p-6 sm:p-8 order-2 lg:order-2">
             {!open ? (
               <div className="text-center py-12">
-                <h3 className="text-xl font-bold text-navy mb-2">Requests are closed</h3>
-                <p className="text-[var(--gray-500)]">We are not taking new staffing requests right now. Please contact us on WhatsApp.</p>
+                <h3 className="text-xl font-bold text-navy mb-2">{t.closedTitle}</h3>
+                <p className="text-[var(--gray-500)]">{t.closedBody}</p>
               </div>
             ) : status === "success" ? (
               <div className="text-center py-12">
@@ -97,22 +87,22 @@ export default function EmployerForm({ options, serviceNames, open }: { options:
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
-                <h3 className="text-xl font-bold text-navy mb-2">Request Submitted!</h3>
-                <p className="text-[var(--gray-500)]">We&apos;ll contact you soon to discuss your staffing needs.</p>
+                <h3 className="text-xl font-bold text-navy mb-2">{t.successTitle}</h3>
+                <p className="text-[var(--gray-500)]">{t.successBody}</p>
                 <button
                   onClick={() => setStatus("idle")}
                   className="mt-6 text-orange hover:text-orange-dark font-medium"
                 >
-                  Submit another request
+                  {t.again}
                 </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
-                <h3 className="text-xl font-bold text-navy mb-2">Staff Request Form</h3>
+                <h3 className="text-xl font-bold text-navy mb-2">{t.formTitle}</h3>
 
                 <div>
                   <label htmlFor="emp-business" className="block text-sm font-medium text-[var(--gray-700)] mb-1.5">
-                    Business Name *
+                    {t.businessName} <Req label={common.required} />
                   </label>
                   <input
                     id="emp-business"
@@ -120,13 +110,13 @@ export default function EmployerForm({ options, serviceNames, open }: { options:
                     type="text"
                     required
                     className="w-full px-4 py-3 rounded-xl border border-[var(--gray-200)] bg-white focus:outline-none focus:ring-2 focus:ring-orange/50 focus:border-orange transition-colors"
-                    placeholder="Your business name"
+                    placeholder={t.businessNamePh}
                   />
                 </div>
 
                 <div>
                   <label htmlFor="emp-contact" className="block text-sm font-medium text-[var(--gray-700)] mb-1.5">
-                    Contact Person *
+                    {t.contactPerson} <Req label={common.required} />
                   </label>
                   <input
                     id="emp-contact"
@@ -134,13 +124,13 @@ export default function EmployerForm({ options, serviceNames, open }: { options:
                     type="text"
                     required
                     className="w-full px-4 py-3 rounded-xl border border-[var(--gray-200)] bg-white focus:outline-none focus:ring-2 focus:ring-orange/50 focus:border-orange transition-colors"
-                    placeholder="Your full name"
+                    placeholder={t.contactPersonPh}
                   />
                 </div>
 
                 <div>
                   <label htmlFor="emp-phone" className="block text-sm font-medium text-[var(--gray-700)] mb-1.5">
-                    Phone Number *
+                    {t.phone} <Req label={common.required} />
                   </label>
                   <input
                     id="emp-phone"
@@ -154,7 +144,7 @@ export default function EmployerForm({ options, serviceNames, open }: { options:
 
                 <div>
                   <label htmlFor="emp-city" className="block text-sm font-medium text-[var(--gray-700)] mb-1.5">
-                    City *
+                    {t.city} <Req label={common.required} />
                   </label>
                   <input
                     id="emp-city"
@@ -162,25 +152,25 @@ export default function EmployerForm({ options, serviceNames, open }: { options:
                     type="text"
                     required
                     className="w-full px-4 py-3 rounded-xl border border-[var(--gray-200)] bg-white focus:outline-none focus:ring-2 focus:ring-orange/50 focus:border-orange transition-colors"
-                    placeholder="e.g. Mogadishu, Hargeisa"
+                    placeholder={t.cityPh}
                   />
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-[var(--gray-700)] mb-2">
-                    Services Needed *
+                    {t.services} <Req label={common.required} />
                   </label>
                   <div className="space-y-2.5">
-                    {serviceNames.map((service) => (
-                      <label key={service} className="flex items-center gap-3 cursor-pointer group">
+                    {options.services.map((service) => (
+                      <label key={service.value} className="flex items-center gap-3 cursor-pointer group">
                         <input
                           type="checkbox"
                           name="services"
-                          value={service}
+                          value={service.value}
                           className="w-4.5 h-4.5 rounded border-[var(--gray-300)] text-orange focus:ring-orange/50 accent-[var(--orange)]"
                         />
                         <span className="text-sm text-[var(--gray-700)] group-hover:text-navy transition-colors">
-                          {service}
+                          {service.label}
                         </span>
                       </label>
                     ))}
@@ -189,7 +179,7 @@ export default function EmployerForm({ options, serviceNames, open }: { options:
 
                 <div>
                   <label htmlFor="emp-type" className="block text-sm font-medium text-[var(--gray-700)] mb-1.5">
-                    Staff Type Needed *
+                    {t.staffType} <Req label={common.required} />
                   </label>
                   <select
                     id="emp-type"
@@ -197,16 +187,16 @@ export default function EmployerForm({ options, serviceNames, open }: { options:
                     required
                     className="w-full px-4 py-3 rounded-xl border border-[var(--gray-200)] bg-white focus:outline-none focus:ring-2 focus:ring-orange/50 focus:border-orange transition-colors"
                   >
-                    <option value="">Select staff type</option>
+                    <option value="">{t.staffTypePh}</option>
                     {options.staffTypes.map((o) => (
-                      <option key={o} value={o}>{o}</option>
+                      <option key={o.value} value={o.value}>{o.label}</option>
                     ))}
                   </select>
                 </div>
 
                 <div>
                   <label htmlFor="emp-count" className="block text-sm font-medium text-[var(--gray-700)] mb-1.5">
-                    Number of Staff *
+                    {t.staffCount} <Req label={common.required} />
                   </label>
                   <input
                     id="emp-count"
@@ -215,36 +205,36 @@ export default function EmployerForm({ options, serviceNames, open }: { options:
                     min="1"
                     required
                     className="w-full px-4 py-3 rounded-xl border border-[var(--gray-200)] bg-white focus:outline-none focus:ring-2 focus:ring-orange/50 focus:border-orange transition-colors"
-                    placeholder="How many staff do you need?"
+                    placeholder={t.staffCountPh}
                   />
                 </div>
 
                 <div>
                   <label htmlFor="emp-exp" className="block text-sm font-medium text-[var(--gray-700)] mb-1.5">
-                    Experience Required
+                    {t.experience}
                   </label>
                   <select
                     id="emp-exp"
                     name="experienceRequired"
                     className="w-full px-4 py-3 rounded-xl border border-[var(--gray-200)] bg-white focus:outline-none focus:ring-2 focus:ring-orange/50 focus:border-orange transition-colors"
                   >
-                    <option value="">Select experience level</option>
+                    <option value="">{t.experiencePh}</option>
                     {options.experienceRequired.map((o) => (
-                      <option key={o} value={o}>{o}</option>
+                      <option key={o.value} value={o.value}>{o.label}</option>
                     ))}
                   </select>
                 </div>
 
                 <div>
                   <label htmlFor="emp-details" className="block text-sm font-medium text-[var(--gray-700)] mb-1.5">
-                    Additional Details
+                    {t.details}
                   </label>
                   <textarea
                     id="emp-details"
                     name="details"
                     rows={3}
                     className="w-full px-4 py-3 rounded-xl border border-[var(--gray-200)] bg-white focus:outline-none focus:ring-2 focus:ring-orange/50 focus:border-orange transition-colors resize-none"
-                    placeholder="Tell us more about your staffing needs..."
+                    placeholder={t.detailsPh}
                   />
                 </div>
 
@@ -259,7 +249,7 @@ export default function EmployerForm({ options, serviceNames, open }: { options:
                   disabled={status === "loading"}
                   className="w-full py-3.5 bg-orange hover:bg-orange-dark text-white font-semibold rounded-xl transition-all duration-300 shadow-lg shadow-orange/25 hover:shadow-orange/40 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  {status === "loading" ? "Submitting..." : "Submit Request"}
+                  {status === "loading" ? common.submitting : t.submit}
                 </button>
               </form>
             )}
@@ -267,5 +257,13 @@ export default function EmployerForm({ options, serviceNames, open }: { options:
         </div>
       </div>
     </section>
+  );
+}
+
+function Req({ label }: { label: string }) {
+  return (
+    <span className="text-orange" title={label} aria-label={label}>
+      *
+    </span>
   );
 }
