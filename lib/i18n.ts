@@ -30,7 +30,7 @@ const en = {
   },
   hero: {
     pillsLead: "Skilled baristas for",
-    pills: ["Coffee Shops", "Restaurants", "Hotels", "Events"],
+    pills: ["Coffee Shops", "Restaurants", "Hotels"],
     and: "and",
     pillsTail: "ready from day one.",
     scroll: "Scroll",
@@ -140,7 +140,7 @@ const so: Dict = {
   },
   hero: {
     pillsLead: "Baristayaal xirfad leh oo loogu talagalay",
-    pills: ["Maqaaxiyaha Kafeega", "Makhaayadaha", "Hoteellada", "Munaasabadaha"],
+    pills: ["Maqaaxiyaha Kafeega", "Makhaayadaha", "Hoteellada"],
     and: "iyo",
     pillsTail: "diyaar u ah maalinta koowaad.",
     scroll: "Hoos u dhaadhac",
