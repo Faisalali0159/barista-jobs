@@ -44,7 +44,7 @@ export default async function SitePage({ lang }: { lang: Lang }) {
         </div>
       )}
       <Navbar siteName={content.siteName} tagline={content.tagline} lang={lang} t={t.nav} />
-      <Hero content={content} />
+      <Hero content={content} t={t.hero} />
       <Services content={content} />
       <JobSeekerForm content={content} lang={lang} />
       <EmployerForm content={content} lang={lang} />

@@ -28,6 +28,13 @@ const en = {
     language: "Language",
     switchTo: "Switch language",
   },
+  hero: {
+    pillsLead: "Skilled baristas for",
+    pills: ["Coffee Shops", "Restaurants", "Hotels", "Events"],
+    and: "and",
+    pillsTail: "ready from day one.",
+    scroll: "Scroll",
+  },
   welcome: {
     title: "Af-Soomaali ma ku akhrin lahayd?",
     body: "This website is also available in Somali. Ku akhri bogga oo dhan Af-Soomaali.",
@@ -130,6 +137,13 @@ const so: Dict = {
     toggleMenu: "Fur ama xir menu-ga",
     language: "Luqadda",
     switchTo: "Beddel luqadda",
+  },
+  hero: {
+    pillsLead: "Baristayaal xirfad leh oo loogu talagalay",
+    pills: ["Maqaaxiyaha Kafeega", "Makhaayadaha", "Hoteellada", "Munaasabadaha"],
+    and: "iyo",
+    pillsTail: "diyaar u ah maalinta koowaad.",
+    scroll: "Hoos u dhaadhac",
   },
   welcome: {
     title: "Af-Soomaali ma ku akhrin lahayd?",

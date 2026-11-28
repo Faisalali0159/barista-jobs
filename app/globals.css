@@ -85,3 +85,10 @@ body {
 @media (prefers-reduced-motion: reduce) {
   [class*="animate-[fade-in"], [class*="animate-[slide-up"] { animation: none !important; }
 }
+
+/* Hero title shimmer */
+@keyframes hero-shimmer { 0% { background-position: 100% 0; } 100% { background-position: -150% 0; } }
+.hero-shimmer { animation: hero-shimmer 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-shimmer { animation: none; }
+}
